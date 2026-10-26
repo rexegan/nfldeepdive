@@ -677,3 +677,67 @@ export async function fetchGame(id, fetchOpts) {
     link: raw.header?.links?.find((l) => l.rel?.includes('summary'))?.href ?? null,
   }
 }
+
+// ---------- league leaders ----------
+
+const STATS = 'https://site.web.api.espn.com/apis/common/v3/sports/football/nfl/statistics/byathlete'
+
+/**
+ * One sorted page of ESPN's per-player season stats. Every player carries every stat
+ * category, so stats are keyed 'category.stat' (category lowercased), e.g.
+ * 'passing.passingYards' or 'defensiveinterceptions.interceptions'.
+ */
+export async function fetchLeaders({ season, seasonType = 2, category, sort, limit = 100 }, fetchOpts) {
+  const q = new URLSearchParams({ seasontype: String(seasonType), limit: String(limit), sort })
+  if (category) q.set('category', category)
+  if (season) q.set('season', String(season))
+  const raw = await getJSON(`${STATS}?${q}`, fetchOpts)
+
+  const defs = {}
+  for (const c of raw.categories ?? []) {
+    const cat = c.name.toLowerCase()
+    defs[cat] = (c.names ?? []).map((n, i) => ({
+      key: `${cat}.${n}`,
+      label: c.labels?.[i] ?? n,
+      name: c.displayNames?.[i] ?? n,
+      description: c.descriptions?.[i] ?? '',
+    }))
+  }
+
+  const players = (raw.athletes ?? []).map(({ athlete: a, categories }) => {
+    const stats = {}
+    for (const c of categories ?? []) {
+      const cat = c.name.toLowerCase()
+      ;(c.values ?? []).forEach((v, i) => {
+        const def = defs[cat]?.[i]
+        if (def) stats[def.key] = { v: v == null ? null : Number(v), d: c.displayValues?.[i] ?? '' }
+      })
+    }
+    const t = a.teams?.[0] ?? {}
+    return {
+      id: a.id,
+      name: a.displayName,
+      short: a.shortName ?? a.displayName,
+      pos: a.position?.abbreviation ?? '',
+      age: a.age ?? null,
+      headshot: a.headshot?.href ?? null,
+      team: {
+        id: t.id,
+        abbr: t.abbreviation ?? a.teamShortName ?? '',
+        name: t.shortDisplayName ?? a.teamName ?? '',
+        fullName: t.displayName ?? '',
+        logo: teamLogo(t),
+        color: t.color ? `#${t.color}` : null,
+      },
+      stats,
+    }
+  })
+
+  return {
+    defs,
+    players,
+    count: raw.pagination?.count ?? players.length,
+    season: raw.requestedSeason?.year ?? raw.currentSeason?.year ?? null,
+    week: raw.currentSeason?.type?.week?.number ?? null,
+  }
+}

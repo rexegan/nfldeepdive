@@ -14,7 +14,7 @@ export default function AlertBell() {
         aria-expanded={open}
         title="Close-game alerts"
       >
-        🔔 {enabled ? 'Alerts on' : 'Alerts'}
+        🔔 <span className="alert-label">{enabled ? 'Alerts on' : 'Alerts'}</span>
       </button>
       {open && (
         <div className="alert-pop" role="dialog" aria-label="Close-game alerts">

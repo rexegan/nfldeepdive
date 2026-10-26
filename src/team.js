@@ -64,3 +64,27 @@ export function useOpenGame() {
   }, [])
   return game
 }
+
+// A player's page, opened from anywhere (leaderboards, box scores).
+let currentPlayer = null
+const playerListeners = new Set()
+
+export function openPlayer(player) {
+  if (!player?.id) return
+  currentPlayer = player
+  playerListeners.forEach((fn) => fn(currentPlayer))
+}
+
+export function closePlayer() {
+  currentPlayer = null
+  playerListeners.forEach((fn) => fn(currentPlayer))
+}
+
+export function useOpenPlayer() {
+  const [player, setPlayer] = useState(currentPlayer)
+  useEffect(() => {
+    playerListeners.add(setPlayer)
+    return () => playerListeners.delete(setPlayer)
+  }, [])
+  return player
+}

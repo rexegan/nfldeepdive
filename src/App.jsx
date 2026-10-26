@@ -4,6 +4,8 @@ import Scoreboard from './components/Scoreboard.jsx'
 import Standings from './components/Standings.jsx'
 import TeamCard from './components/TeamCard.jsx'
 import GameDetail from './components/GameDetail.jsx'
+import Leaders from './components/Leaders.jsx'
+import PlayerDrawer from './components/PlayerDrawer.jsx'
 import MyTeamsEditor from './components/MyTeamsEditor.jsx'
 import AlertBell, { AlertToasts } from './components/AlertBell.jsx'
 
@@ -11,6 +13,7 @@ const VIEWS = [
   { id: '', label: 'Home' },
   { id: 'scores', label: 'Scores' },
   { id: 'standings', label: 'Standings' },
+  { id: 'leaders', label: 'League Leaders' },
 ]
 
 export default function App() {
@@ -39,10 +42,12 @@ export default function App() {
         {view === '' && <Home />}
         {view === 'scores' && <Scoreboard params={route.params} />}
         {view === 'standings' && <Standings params={route.params} />}
+        {view === 'leaders' && <Leaders params={route.params} />}
       </main>
 
       <GameDetail />
       <TeamCard />
+      <PlayerDrawer />
       <MyTeamsEditor />
 
       <footer className="foot">

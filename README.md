@@ -10,6 +10,7 @@ One place to follow the NFL: live scores, weekly schedules, playoff-seed and div
 - **Follow divisions and conferences** (AFC, NFC, or any of the eight divisions) and filter Scores and Standings by them.
 - **Close-game alerts** (🔔 in the header): get notified when any game is within a field goal, one score, or 10 points in the 4th quarter or overtime. Works while the page is open.
 - **Game details**: tap any game card for the score, game leaders, scoring summary, odds, full box score for both teams, team stats and play-by-play (live games refresh every 15 seconds). Tap a player or team name for their page.
+- **League Leaders**: an overview of category kings, then Quarterbacks, Running Backs, Receivers (WR/TE), Kickers and Defense, each with a podium, a deep-dive of auto-generated insights (pace, efficiency, best ratios), top-10 leaderboards and a sortable full-stats table. Pick any of the last eight seasons.
 - **Follow teams** with the ☆ next to any team. Favorites are saved in your browser.
 
 Data comes from ESPN's public site API, called directly from the browser (no backend, no API key).
