@@ -5,6 +5,7 @@ import Standings from './components/Standings.jsx'
 import TeamCard from './components/TeamCard.jsx'
 import GameDetail from './components/GameDetail.jsx'
 import Leaders from './components/Leaders.jsx'
+import SuperBowl from './components/SuperBowl.jsx'
 import PlayerDrawer from './components/PlayerDrawer.jsx'
 import MyTeamsEditor from './components/MyTeamsEditor.jsx'
 import AlertBell, { AlertToasts } from './components/AlertBell.jsx'
@@ -14,6 +15,7 @@ const VIEWS = [
   { id: 'scores', label: 'Scores' },
   { id: 'standings', label: 'Standings' },
   { id: 'leaders', label: 'League Leaders' },
+  { id: 'superbowl', label: 'Super Bowl' },
 ]
 
 export default function App() {
@@ -43,6 +45,7 @@ export default function App() {
         {view === 'scores' && <Scoreboard params={route.params} />}
         {view === 'standings' && <Standings params={route.params} />}
         {view === 'leaders' && <Leaders params={route.params} />}
+        {view === 'superbowl' && <SuperBowl params={route.params} />}
       </main>
 
       <GameDetail />
