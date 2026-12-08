@@ -30,22 +30,24 @@ function Hero({ sb, onBack }) {
         <small> · {sb.season} season</small>
       </h1>
       <div className="sb-score">
-        <div className="sb-side win">
-          <TeamLogo src={sb.winner.logo} size={64} />
-          <span className="sb-tname">{sb.winner.name}</span>
-          <strong>{sb.winner.score}</strong>
-          <span className="sb-tag">🏆 Champion</span>
-        </div>
+        <HeroSide t={sb.away} />
         <span className="sb-dash">–</span>
-        <div className="sb-side">
-          <TeamLogo src={sb.loser.logo} size={64} />
-          <span className="sb-tname">{sb.loser.name}</span>
-          <strong>{sb.loser.score}</strong>
-        </div>
+        <HeroSide t={sb.home} />
       </div>
       <p className="sb-venue muted">
         {sb.stadium} · {sb.city}
       </p>
+    </div>
+  )
+}
+
+function HeroSide({ t }) {
+  return (
+    <div className={`sb-side${t.won ? ' win' : ''}`}>
+      <TeamLogo src={t.logo} size={64} />
+      <span className="sb-tname">{t.name}</span>
+      <strong>{t.score}</strong>
+      {t.won && <span className="sb-tag">🏆 Champion</span>}
     </div>
   )
 }
@@ -77,7 +79,7 @@ function DeepDive({ sb }) {
     <>
       <div className="sb-facts">
         <Fact label="Final">
-          {sb.winner.name} {sb.winner.score}, {sb.loser.name} {sb.loser.score}
+          {sb.away.name} {sb.away.score}, {sb.home.name} {sb.home.score}
         </Fact>
         <Fact label="Winning margin">
           {sb.margin} {sb.margin === 1 ? 'point' : 'points'}
@@ -227,16 +229,13 @@ function Winners() {
             <strong>Super Bowl {s.numeral}</strong>
             <span className="muted">{s.season + 1}</span>
           </div>
-          <div className="sb-tile-row win">
-            <TeamLogo src={s.winner.logo} size={28} />
-            <span>{s.winner.name}</span>
-            <b>{s.winner.score}</b>
-          </div>
-          <div className="sb-tile-row">
-            <TeamLogo src={s.loser.logo} size={28} />
-            <span>{s.loser.name}</span>
-            <b>{s.loser.score}</b>
-          </div>
+          {[s.away, s.home].map((t) => (
+            <div key={t.name} className={`sb-tile-row${t.won ? ' win' : ''}`}>
+              <TeamLogo src={t.logo} size={28} />
+              <span>{t.name}</span>
+              <b>{t.score}</b>
+            </div>
+          ))}
           <div className="sb-tile-foot muted">
             MVP · {s.mvp}
           </div>
