@@ -86,28 +86,41 @@ function team(code) {
   return { logo: `https://a.espncdn.com/i/teamlogos/nfl/500/${logo}.png`, name }
 }
 
+// AFC (AFL before the merger) franchises, by the codes above. The designated
+// home team alternates: the AFC/AFL team in even-numbered Super Bowls, the
+// NFC/NFL team in odd-numbered ones.
+const AFC = new Set(['KC', 'OAK', 'NYJ', 'IND', 'MIA', 'PIT', 'DEN', 'DENV', 'CIN', 'LAI', 'NE', 'BUF', 'SD', 'TEN', 'BAL'])
+
 export const SUPER_BOWL_LIST = ROWS.map(
-  ([numeral, season, date, stadium, city, w, ws, l, ls, mvp, pos, network, call, halftime, ad, story, extra], i) => ({
-    n: i + 1,
-    numeral,
-    season,
-    date,
-    stadium,
-    city,
-    winner: { ...team(w), score: ws },
-    loser: { ...team(l), score: ls },
-    margin: ws - ls,
-    total: ws + ls,
-    mvp,
-    mvpPos: pos,
-    network,
-    call,
-    halftime,
-    ad,
-    story,
-    extra,
-    wiki: `Super Bowl ${numeral === '50' ? '50' : numeral}`,
-  }),
+  ([numeral, season, date, stadium, city, w, ws, l, ls, mvp, pos, network, call, halftime, ad, story, extra], i) => {
+    const winner = { ...team(w), score: ws, won: true }
+    const loser = { ...team(l), score: ls }
+    const winnerHome = AFC.has(w) === ((i + 1) % 2 === 0)
+    return {
+      n: i + 1,
+      numeral,
+      season,
+      date,
+      stadium,
+      city,
+      winner,
+      loser,
+      // Listing order: away team first, designated home team second.
+      away: winnerHome ? loser : winner,
+      home: winnerHome ? winner : loser,
+      margin: ws - ls,
+      total: ws + ls,
+      mvp,
+      mvpPos: pos,
+      network,
+      call,
+      halftime,
+      ad,
+      story,
+      extra,
+      wiki: `Super Bowl ${numeral === '50' ? '50' : numeral}`,
+    }
+  },
 )
 
 export const sbByNumeral = (n) => SUPER_BOWL_LIST.find((s) => s.numeral === n)
