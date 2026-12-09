@@ -28,7 +28,13 @@ export default function Standings({ params }) {
   const [query, setQuery] = useState('')
 
   const groups = (data ?? [])
-    .map((g) => ({ ...g, entries: g.entries.filter((e) => matchesTeam(e.team, query)) }))
+    .map((g) => ({
+      ...g,
+      entries: g.entries
+        .filter((e) => matchesTeam(e.team, query))
+        // Conference view is a seed list: 1 first, unseeded teams last.
+        .sort((a, b) => (level === 'conference' ? (a.seed ?? 99) - (b.seed ?? 99) : 0)),
+    }))
     .filter((g) => g.entries.length)
 
   return (
@@ -51,10 +57,14 @@ export default function Standings({ params }) {
           onChange={(e) => (window.location.hash = buildHash('standings', { ...params, d: e.target.value || null }))}
         >
           <option value="">All teams</option>
-          {DIVISIONS.map((x) => (
-            <option key={x} value={x}>
-              {x}
-            </option>
+          {['AFC', 'NFC'].map((c) => (
+            <optgroup key={c} label={c === 'AFC' ? 'American Football Conference' : 'National Football Conference'}>
+              {DIVISIONS.filter((x) => x.startsWith(c)).map((x) => (
+                <option key={x} value={x}>
+                  {x}
+                </option>
+              ))}
+            </optgroup>
           ))}
         </select>
         <SearchBox value={query} onChange={setQuery} />
@@ -66,28 +76,38 @@ export default function Standings({ params }) {
         <div className="state">{query ? 'No teams match that search.' : 'No standings available yet.'}</div>
       )}
 
-      <div className="standings-grid">
+      {level === 'conference' && (
+        <p className="seed-key muted">
+          <span className="seed-dot in" /> Seeds 1–7 make the playoffs (1–4 are division winners). Ranked by seed, best first.
+        </p>
+      )}
+
+      <div className={`standings-grid${level === 'conference' ? ' wide' : ''}`}>
         {groups.map((g) => (
           <div key={g.id} className="conf-card">
             <h3>{g.name}</h3>
             <table className="standings">
               <thead>
                 <tr>
-                  {level === 'conference' && <th>#</th>}
+                  {level === 'conference' && <th className="c-seed">#</th>}
                   <th className="left">Team</th>
-                  <th>W-L-T</th>
-                  <th>Div</th>
-                  <th>Conf</th>
-                  <th>PF</th>
-                  <th>PA</th>
-                  <th>Diff</th>
-                  <th>Strk</th>
+                  <th className="c-rec">W-L-T</th>
+                  <th className="c-sm">Div</th>
+                  <th className="c-sm">Conf</th>
+                  <th className="c-sm">PF</th>
+                  <th className="c-sm">PA</th>
+                  <th className="c-diff">Diff</th>
+                  <th className="c-sm">Strk</th>
                 </tr>
               </thead>
               <tbody>
                 {g.entries.map((e) => (
-                  <tr key={e.team.id}>
-                    {level === 'conference' && <td>{e.seed ?? ''}</td>}
+                  <tr key={e.team.id} className={level === 'conference' ? (e.seed <= 7 ? 'in' : 'out') + (e.seed === 7 ? ' cut' : '') : undefined}>
+                    {level === 'conference' && (
+                      <td>
+                        <span className="seed-badge">{e.seed ?? ''}</span>
+                      </td>
+                    )}
                     <td className="left">
                       <span className="team-inline">
                         <TeamLogo src={e.team.logo} size={20} />

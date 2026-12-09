@@ -2132,3 +2132,122 @@ table.standings .left {
   .sb-side strong { font-size: 2rem; }
   .sb-wiki { flex-direction: column; }
 }
+
+/* ---------- roomier standings, selects and toolbars ---------- */
+select {
+  min-width: 170px;
+  padding: 9px 34px 9px 12px;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  text-overflow: ellipsis;
+}
+select option,
+select optgroup {
+  font-size: 1rem;
+}
+.toolbar {
+  gap: 12px;
+  row-gap: 10px;
+}
+.toolbar .seg {
+  flex-wrap: wrap;
+}
+.toolbar .seg button {
+  white-space: nowrap;
+}
+
+.standings-grid.wide {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 540px), 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.standings-grid.wide .conf-card {
+  overflow: visible;
+  padding: 6px 16px 14px;
+}
+.standings-grid.wide table.standings {
+  table-layout: fixed;
+  font-size: 0.92rem;
+}
+.standings-grid.wide table.standings th,
+.standings-grid.wide table.standings td {
+  padding: 9px 4px;
+}
+.standings-grid.wide table.standings th:nth-child(1) { width: 40px; }
+.standings-grid.wide table.standings th.left { width: auto; }
+.standings-grid.wide table.standings th:nth-child(n + 3) { width: 52px; }
+.standings-grid.wide table.standings th:nth-child(3) { width: 62px; }
+.standings-grid.wide table.standings td.left { overflow: hidden; text-overflow: ellipsis; }
+.seed-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-weight: 800;
+  font-size: 0.8rem;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+tr.in .seed-badge {
+  background: var(--text);
+  color: var(--surface);
+}
+tr.out {
+  opacity: 0.8;
+}
+table.standings tr.cut td {
+  border-bottom: 2px dashed var(--accent);
+}
+.seed-key {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+}
+.seed-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--text);
+  flex: none;
+}
+@media (max-width: 600px) {
+  select {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .toolbar .seg {
+    width: 100%;
+  }
+  .toolbar .seg button {
+    flex: 1;
+  }
+  .standings-grid .conf-card {
+    padding: 4px 6px 10px;
+    overflow: visible;
+  }
+  .standings-grid table.standings {
+    table-layout: fixed;
+    font-size: 0.74rem;
+  }
+  .standings-grid table.standings th,
+  .standings-grid table.standings td {
+    padding: 8px 1px;
+  }
+  .standings-grid table.standings th.c-seed { width: 28px; }
+  .standings-grid table.standings th.c-rec { width: 40px; }
+  .standings-grid table.standings th.c-sm { width: 30px; }
+  .standings-grid table.standings th.c-diff { width: 36px; }
+  .standings-grid table.standings td.left { overflow: hidden; text-overflow: ellipsis; }
+  .standings-grid .team-inline { gap: 4px; }
+  .standings-grid .team-inline .logo { display: none; }
+  .seed-badge { width: 20px; height: 20px; font-size: 0.7rem; }
+}
