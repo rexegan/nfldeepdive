@@ -2251,3 +2251,17 @@ table.standings tr.cut td {
   .standings-grid .team-inline .logo { display: none; }
   .seed-badge { width: 20px; height: 20px; font-size: 0.7rem; }
 }
+
+/* ---------- history: wins, #1 picks, Hall of Fame ---------- */
+.ld-tabs a { padding: 7px 14px; font-weight: 600; font-size: 0.88rem; color: var(--muted); text-decoration: none; }
+.ld-tabs a + a { border-left: 1px solid var(--border); }
+.ld-tabs a.on { background: var(--text); color: var(--surface); }
+.hx-wins, .hx-rows, .hx-hof { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.hx-win-head { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px; }
+.hx-win-head div { display: grid; gap: 2px; }
+.hx-rows { gap: 6px; }
+.hx-rows li { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.hx-year { font-weight: 800; min-width: 3.2em; }
+.hx-main { display: grid; }
+.hx-hof { grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
+.hx-hof li { display: grid; }

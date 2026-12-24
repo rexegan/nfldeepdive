@@ -428,9 +428,27 @@ export function fetchFacts() {
   return factsPromise
 }
 
+const hofRow = ([year, name, position, teams]) => ({ year, name, position, teams })
+
+/** Every Hall of Famer, oldest class first. `teams` holds current franchise abbreviations. */
+export async function fetchHallOfFame() {
+  return ((await fetchFacts()).hof ?? []).map(hofRow)
+}
+
+/** The #1 overall pick of each of the last 25 drafts, newest first. */
+export async function fetchTopPicks() {
+  const { draft } = await fetchFacts()
+  const picks = Object.entries(draft).flatMap(([teamId, list]) =>
+    list.filter((p) => p[2] === 1).map(([year, , , name, pos, college]) => ({ teamId, year, name, pos, college })),
+  )
+  const latest = Math.max(0, ...picks.map((p) => p.year))
+  return picks.filter((p) => p.year > latest - 25).sort((a, b) => b.year - a.year)
+}
+
 export async function factsFor(teamId) {
-  const { awards, draft } = await fetchFacts()
+  const { awards, draft, hof = [] } = await fetchFacts()
   return {
+    hof: hof.map(hofRow),
     awards: (awards[teamId] ?? []).map(([year, award, name]) => ({ year, award, name })),
     picks: (draft[teamId] ?? []).map(([year, round, overall, name, pos, college]) => ({
       year,

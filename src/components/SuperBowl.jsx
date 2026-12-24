@@ -3,6 +3,7 @@ import { fetchWiki } from '../api.js'
 import { buildHash } from '../hooks.js'
 import { SUPER_BOWL_LIST, fmtDate, formatAd, sbByNumeral, titlesByTeam } from '../superbowls.js'
 import TeamLogo from './TeamLogo.jsx'
+import { HallOfFame, TopPicks, WinList } from './History.jsx'
 
 const NEWEST_FIRST = [...SUPER_BOWL_LIST].reverse()
 const adPerSecond = (k) => `$${Math.round((k * 1000) / 30).toLocaleString()}`
@@ -218,6 +219,27 @@ function FunFacts({ sb }) {
   )
 }
 
+const HISTORY = [
+  { id: 'wins', label: 'Every Super Bowl Win' },
+  { id: 'picks', label: '#1 Draft Picks' },
+  { id: 'hof', label: 'Hall of Fame' },
+]
+
+function History({ section }) {
+  return (
+    <>
+      <div className="seg ld-tabs" role="tablist">
+        {HISTORY.map((h) => (
+          <a key={h.id} className={h.id === section ? 'on' : ''} href={buildHash('superbowl', { v: 'facts', s: h.id })}>
+            {h.label}
+          </a>
+        ))}
+      </div>
+      {section === 'picks' ? <TopPicks /> : section === 'hof' ? <HallOfFame /> : <WinList />}
+    </>
+  )
+}
+
 function Winners() {
   return (
     <div className="sb-grid">
@@ -274,7 +296,7 @@ function ByTeam() {
 
 export default function SuperBowl({ params }) {
   const sb = params.g ? sbByNumeral(params.g) : null
-  const sub = sb ? (params.t === 'facts' ? 'facts' : 'deep') : params.v === 'teams' ? 'teams' : 'winners'
+  const sub = sb ? (params.t === 'facts' ? 'facts' : 'deep') : ['teams', 'facts'].includes(params.v) ? params.v : 'winners'
   const go = (next) => {
     window.location.hash = buildHash('superbowl', next)
   }
@@ -297,11 +319,15 @@ export default function SuperBowl({ params }) {
           <button className={sub === 'teams' ? 'on' : ''} onClick={() => go({ v: 'teams' })}>
             By Team
           </button>
+          <button className={sub === 'facts' ? 'on' : ''} onClick={() => go({ v: 'facts' })}>
+            Fun Facts
+          </button>
         </div>
       )}
 
       {!sb && sub === 'winners' && <Winners />}
       {!sb && sub === 'teams' && <ByTeam />}
+      {!sb && sub === 'facts' && <History section={HISTORY.some((h) => h.id === params.s) ? params.s : 'wins'} />}
 
       {sb && (
         <>
